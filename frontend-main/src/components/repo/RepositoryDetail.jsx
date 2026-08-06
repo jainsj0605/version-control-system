@@ -98,7 +98,7 @@ const RepositoryDetail = () => {
     }
   };
 
-  if (loading) {
+  if (loading || !repository) {
     return (
       <>
         <Navbar />
