@@ -84,7 +84,7 @@ async function fetchRepositoriesForCurrentUser(req, res) {
   try {
     const repositories = await Repository.find({ owner: userID });
 
-    if (!repositories || repositories.length == 0) {
+    if (!repositories) {
       return res.status(404).json({ error: "User Repositories not found!" });
     }
     console.log(repositories);

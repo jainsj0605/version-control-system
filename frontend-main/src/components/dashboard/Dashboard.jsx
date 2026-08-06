@@ -17,7 +17,7 @@ const Dashboard = () => {
           `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3002"}/repo/user/${userId}`
         );
         const data = await response.json();
-        setRepositories(data.repositories);
+        setRepositories(data.repositories || []);
       } catch (err) {
         console.error("Error while fecthing repositories: ", err);
       }
@@ -27,7 +27,7 @@ const Dashboard = () => {
       try {
         const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:3002"}/repo/all`);
         const data = await response.json();
-        setSuggestedRepositories(data);
+        setSuggestedRepositories(data || []);
         console.log(suggestedRepositories);
       } catch (err) {
         console.error("Error while fecthing repositories: ", err);
@@ -40,9 +40,9 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (searchQuery == "") {
-      setSearchResults(repositories);
+      setSearchResults(repositories || []);
     } else {
-      const filteredRepo = repositories.filter((repo) =>
+      const filteredRepo = (repositories || []).filter((repo) =>
         repo.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
       setSearchResults(filteredRepo);
