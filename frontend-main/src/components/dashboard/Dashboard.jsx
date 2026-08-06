@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./dashboard.css";
 import Navbar from "../Navbar";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [repositories, setRepositories] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestedRepositories, setSuggestedRepositories] = useState([]);
@@ -76,9 +78,14 @@ const Dashboard = () => {
           </div>
           {searchResults.map((repo) => {
             return (
-              <div key={repo._id}>
-                <h4>{repo.name}</h4>
-                <h4>{repo.description}</h4>
+              <div
+                key={repo._id}
+                onClick={() => navigate(`/repo/${repo._id}`)}
+                style={{ cursor: "pointer", border: "1px solid #30363d", padding: "15px", borderRadius: "6px", marginBottom: "15px", backgroundColor: "#161b22", transition: "border-color 0.2s" }}
+                className="repo-card"
+              >
+                <h4 style={{ color: "#58a6ff", margin: "0 0 5px 0", fontSize: "16px" }}>{repo.name}</h4>
+                <p style={{ color: "#8b949e", margin: 0, fontSize: "14px" }}>{repo.description}</p>
               </div>
             );
           })}
