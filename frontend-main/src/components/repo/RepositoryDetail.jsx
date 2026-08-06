@@ -13,6 +13,11 @@ const RepositoryDetail = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
+  // File Viewer States
+  const [activeFileName, setActiveFileName] = useState(null);
+  const [activeFileContent, setActiveFileContent] = useState("");
+  const [loadingFile, setLoadingFile] = useState(false);
+
   const fetchRepoDetails = async () => {
     try {
       setLoading(true);
@@ -61,6 +66,28 @@ const RepositoryDetail = () => {
       alert("Failed to add file.");
       setActionLoading(false);
     }
+  };
+
+  const handleViewFile = async (filename) => {
+    try {
+      setLoadingFile(true);
+      setActiveFileName(filename);
+      const res = await axios.get(
+        `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3002"}/repo/${id}/file/${filename}`
+      );
+      setActiveFileContent(res.data.content);
+      setLoadingFile(false);
+    } catch (err) {
+      console.error("Error loading file content:", err);
+      alert("Failed to load file contents from S3. Make sure you pushed this file from your CLI!");
+      setActiveFileName(null);
+      setLoadingFile(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setActiveFileName(null);
+    setActiveFileContent("");
   };
 
   const handleToggleVisibility = async () => {
@@ -131,12 +158,12 @@ const RepositoryDetail = () => {
           <div className="repo-body-section">
             <div className="files-explorer-card">
               <div className="card-header">
-                <h3>Files</h3>
+                <h3>Files (Click to view contents)</h3>
               </div>
               <div className="files-list">
                 {repository.content && repository.content.length > 0 ? (
                   repository.content.map((file, idx) => (
-                    <div key={idx} className="file-item">
+                    <div key={idx} className="file-item clickable" onClick={() => handleViewFile(file)}>
                       <svg className="file-icon" viewBox="0 0 16 16" width="16" height="16">
                         <path fillRule="evenodd" d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h9.5a.25.25 0 00.25-.25V6h-2.75A1.75 1.75 0 019 4.25V1.5H3.75zm6.75.062V4.25c0 .138.112.25.25.25h2.688a.252.252 0 00-.011-.013l-2.914-2.914a.272.272 0 00-.013-.011zM2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0113.25 15H3.75A1.75 1.75 0 012 13.25V1.75z" fill="currentColor"></path>
                       </svg>
@@ -145,7 +172,7 @@ const RepositoryDetail = () => {
                   ))
                 ) : (
                   <div className="no-files-message">
-                    <p>This repository is empty. Stage and push files from your CLI, or add one below.</p>
+                    <p>This repository is empty. Link this project to a local folder and run CLI commands: 'node index.js init {id}' then 'node index.js push' to see your code files here!</p>
                   </div>
                 )}
               </div>
@@ -153,7 +180,7 @@ const RepositoryDetail = () => {
 
             <div className="repo-actions-panel">
               <div className="action-card">
-                <h3>Add File</h3>
+                <h3>Add File (Mock)</h3>
                 <form onSubmit={handleAddFile} className="add-file-form">
                   <input
                     type="text"
@@ -192,6 +219,27 @@ const RepositoryDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* Code Viewer Modal */}
+      {activeFileName && (
+        <div className="file-content-modal-overlay" onClick={handleCloseModal}>
+          <div className="file-content-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h4>{activeFileName}</h4>
+              <button onClick={handleCloseModal} className="close-modal-btn">&times;</button>
+            </div>
+            <div className="modal-body">
+              {loadingFile ? (
+                <p className="loading-file-text">Fetching file content from S3...</p>
+              ) : (
+                <pre className="code-block">
+                  <code>{activeFileContent}</code>
+                </pre>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

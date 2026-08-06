@@ -29,6 +29,9 @@ const RepositorySchema = new Schema({
       ref: "Issue",
     },
   ],
+  latestCommitId: {
+    type: String,
+  },
 }, {
   timestamps: true,
 });

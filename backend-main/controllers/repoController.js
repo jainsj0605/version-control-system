@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Repository = require("../models/repoModel");
 const User = require("../models/userModel");
 const Issue = require("../models/issueModel");
+const { s3, S3_BUCKET } = require("../config/aws-config");
 
 async function createRepository(req, res) {
   const { owner, name, issues, content, description, visibility } = req.body;
@@ -158,6 +159,54 @@ async function deleteRepositoryById(req, res) {
   }
 }
 
+async function pushCommitMetadata(req, res) {
+  const { repoId, commitId, files } = req.body;
+
+  try {
+    const repository = await Repository.findById(repoId);
+    if (!repository) {
+      return res.status(404).json({ error: "Repository not found!" });
+    }
+
+    repository.latestCommitId = commitId;
+    repository.content = files;
+
+    const result = await repository.save();
+    res.json({ message: "Commit metadata updated!", repository: result });
+  } catch (err) {
+    console.error("Error updating commit metadata : ", err.message);
+    res.status(500).send("Server error");
+  }
+}
+
+async function fetchFileContent(req, res) {
+  const { id, filename } = req.params;
+
+  try {
+    const repository = await Repository.findById(id);
+    if (!repository) {
+      return res.status(404).json({ error: "Repository not found!" });
+    }
+
+    if (!repository.latestCommitId) {
+      return res.status(400).json({ error: "No commits pushed to this repository yet." });
+    }
+
+    const params = {
+      Bucket: S3_BUCKET,
+      Key: `commits/${repository.latestCommitId}/${filename}`,
+    };
+
+    const data = await s3.getObject(params).promise();
+    const fileContent = data.Body.toString("utf-8");
+
+    res.json({ content: fileContent });
+  } catch (err) {
+    console.error("Error fetching file from S3 : ", err.message);
+    res.status(500).send("Server error fetching file content");
+  }
+}
+
 module.exports = {
   createRepository,
   getAllRepositories,
@@ -167,4 +216,6 @@ module.exports = {
   updateRepositoryById,
   toggleVisibilityById,
   deleteRepositoryById,
+  pushCommitMetadata,
+  fetchFileContent,
 };

@@ -1,7 +1,7 @@
 const fs = require("fs").promises;
 const path = require("path");
 
-async function initRepo() {
+async function initRepo(repoId) {
   const repoPath = path.resolve(process.cwd(), ".customGit");
   const commitsPath = path.join(repoPath, "commits");
 
@@ -10,9 +10,9 @@ async function initRepo() {
     await fs.mkdir(commitsPath, { recursive: true });
     await fs.writeFile(
       path.join(repoPath, "config.json"),
-      JSON.stringify({ bucket: process.env.S3_BUCKET })
+      JSON.stringify({ bucket: process.env.S3_BUCKET, repoId: repoId || "" })
     );
-    console.log("Repository initialised!");
+    console.log(repoId ? `Repository initialised and linked to repo ID: ${repoId}!` : "Repository initialised!");
   } catch (err) {
     console.error("Error initialising repository", err);
   }
