@@ -162,6 +162,12 @@ async function deleteRepositoryById(req, res) {
 async function pushCommitMetadata(req, res) {
   const { repoId, commitId, files } = req.body;
 
+  if (!mongoose.Types.ObjectId.isValid(repoId)) {
+    return res.status(400).json({
+      error: "Invalid Repository ID! Please run 'node index.js init <ID>' using the 24-character ID from the website URL, not the repository name.",
+    });
+  }
+
   try {
     const repository = await Repository.findById(repoId);
     if (!repository) {

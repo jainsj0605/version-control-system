@@ -51,7 +51,7 @@ const Profile = () => {
         </UnderlineNav.Item>
 
         <UnderlineNav.Item
-          onClick={() => navigate("/repo")}
+          onClick={() => navigate("/")}
           icon={RepoIcon}
           sx={{
             backgroundColor: "transparent",
@@ -62,7 +62,7 @@ const Profile = () => {
             },
           }}
         >
-          Starred Repositories
+          Repositories
         </UnderlineNav.Item>
       </UnderlineNav>
 
