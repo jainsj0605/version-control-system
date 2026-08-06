@@ -4,6 +4,8 @@ An advanced web application that replicates the core functionalities of GitHub (
 
 Built using the **MERN Stack** (MongoDB, Express, React, Node.js) and styled using GitHub's official **Primer Design System**.
 
+* **Live Demo**: [GitHub Replica Web Portal](https://version-control-system-kappa.vercel.app/auth)
+
 ---
 
 ## 🚀 Key Features
