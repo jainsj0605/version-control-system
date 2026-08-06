@@ -97,7 +97,7 @@ const Profile = () => {
         </div>
 
         <div className="heat-map-section">
-          <HeatMapProfile />
+          <HeatMapProfile userId={userId} />
         </div>
       </div>
     </>
