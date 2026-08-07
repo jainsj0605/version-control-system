@@ -72,13 +72,13 @@ const HeatMapProfile = ({ userId }) => {
     return d;
   };
 
-  const panelColors = {
-    0: "#161b22", // Empty
-    1: "#0e4429", // Low green
-    2: "#006d32", // Medium green
-    4: "#26a641", // Medium-high green
-    6: "#39d353", // Bright green (real contributions)
-  };
+  const panelColors = [
+    "#161b22", // 0 contributions (empty/black)
+    "#0e4429", // Low green
+    "#006d32", // Medium green
+    "#26a641", // Medium-high green
+    "#39d353"  // Bright green (pushed commits)
+  ];
 
   return (
     <div>
