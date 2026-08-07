@@ -26,9 +26,18 @@ async function signup(req, res) {
     const db = client.db("githubclone");
     const usersCollection = db.collection("users");
 
-    const user = await usersCollection.findOne({ username });
-    if (user) {
-      return res.status(400).json({ message: "User already exists!" });
+    // Check if username or email already exists
+    const existingUser = await usersCollection.findOne({
+      $or: [{ username }, { email }]
+    });
+
+    if (existingUser) {
+      if (existingUser.username === username) {
+        return res.status(400).json({ message: "Username already taken! Please choose another one." });
+      }
+      if (existingUser.email === email) {
+        return res.status(400).json({ message: "Email already registered! Please log in instead." });
+      }
     }
 
     const salt = await bcrypt.genSalt(10);

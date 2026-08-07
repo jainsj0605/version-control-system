@@ -37,7 +37,7 @@ const Signup = () => {
       window.location.href = "/";
     } catch (err) {
       console.error(err);
-      alert("Signup Failed!");
+      alert(err.response?.data?.message || err.response?.data?.error || "Signup Failed!");
       setLoading(false);
     }
   };
