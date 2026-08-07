@@ -9,12 +9,9 @@ const generateActivityData = (startDate, endDate) => {
   const end = new Date(endDate);
 
   while (currentDate <= end) {
-    // Generate mostly 0s, with occasional 1s or 2s to look like a realistic profile
-    const rand = Math.random();
-    const count = rand > 0.85 ? (rand > 0.95 ? 2 : 1) : 0;
     data.push({
       date: currentDate.toISOString().split("T")[0],
-      count: count,
+      count: 0, // Strictly 0 contributions by default (turns green only for real actions!)
     });
     currentDate.setDate(currentDate.getDate() + 1);
   }

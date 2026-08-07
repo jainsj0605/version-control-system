@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import "./profile.css";
 import Navbar from "../Navbar";
@@ -10,9 +10,12 @@ import { useAuth } from "../../authContext";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const [userDetails, setUserDetails] = useState({ username: "username" });
   const { setCurrentUser } = useAuth();
-  const userId = localStorage.getItem("userId");
+  const loggedInUserId = localStorage.getItem("userId");
+  const userId = id || loggedInUserId;
+  const isOwnProfile = !id || id === loggedInUserId;
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -87,11 +90,26 @@ const Profile = () => {
             <h3>{userDetails.username}</h3>
           </div>
 
-          <button className="follow-btn">Follow</button>
+          {isOwnProfile ? (
+            <button
+              className="follow-btn"
+              style={{
+                backgroundColor: "#21262d",
+                border: "1px solid #30363d",
+                color: "#c9d1d9",
+                cursor: "default",
+              }}
+              disabled
+            >
+              Edit Profile
+            </button>
+          ) : (
+            <button className="follow-btn">Follow</button>
+          )}
 
           <div className="follower">
-            <p>10 Follower</p>
-            <p>3 Following</p>
+            <p>0 Followers</p>
+            <p>0 Following</p>
           </div>
         </div>
 
