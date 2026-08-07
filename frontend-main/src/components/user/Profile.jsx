@@ -12,11 +12,10 @@ const Profile = () => {
   const navigate = useNavigate();
   const [userDetails, setUserDetails] = useState({ username: "username" });
   const { setCurrentUser } = useAuth();
+  const userId = localStorage.getItem("userId");
 
   useEffect(() => {
     const fetchUserDetails = async () => {
-      const userId = localStorage.getItem("userId");
-
       if (userId) {
         try {
           const response = await axios.get(
@@ -29,7 +28,7 @@ const Profile = () => {
       }
     };
     fetchUserDetails();
-  }, []);
+  }, [userId]);
 
   return (
     <>
